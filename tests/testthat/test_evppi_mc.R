@@ -55,8 +55,25 @@ par_fn <- function(n){data.frame(p1 = rnorm(n, 0, s1), p2 = rnorm(n, 0, s2))}
 
 test_that("Monte Carlo EVPPI, CEA format",{
   set.seed(1)
-  expect_equal(evppi_mc(model_fn, par_fn, pars="p1", nouter=50, ninner=50, k=1)$evppi, 0.245, tol=1e-01)
-  expect_equal(evppi_mc(model_fn, par_fn, pars="p1", nouter=50, ninner=50, k=c(1,2))$evppi, c(0.271, 0.096), tol=1e-01)
+  expect_equal(evppi_mc(model_fn, par_fn, pars="p1", nouter=50, ninner=50, k=1)$evppi, 0.416, tol=1e-01)
+  expect_equal(evppi_mc(model_fn, par_fn, pars="p1", nouter=50, ninner=50, k=c(1,2))$evppi, c(0.124, 0.247), tol=1e-01)
+})
+
+test_that("Monte Carlo EVPPI, CEA format, effects and costs both uncertain",{
+  ## Incremental effect p1 ~ N(0.02, 0.1), incremental cost p2 ~ N(500, 100)
+  par_fn <- function(n){data.frame(p1 = rnorm(n, 0.02, 0.1), p2 = rnorm(n, 500, 100))}
+  model_ec <- function(p1, p2) {rbind(e = c(0, p1), c = c(0, p2))}
+  model_ce <- function(p1, p2) {rbind(c = c(0, p2), e = c(0, p1))}
+  k <- c(20000, 30000)
+  ## Exact EVPPI of p1, from the expectation of a truncated normal
+  mu <- k*0.02 - 500
+  sigma <- k*0.1
+  exact <- mu*pnorm(mu/sigma) + sigma*dnorm(mu/sigma) - pmax(0, mu)
+  set.seed(1)
+  expect_equal(evppi_mc(model_ec, par_fn, pars="p1", nouter=1000, ninner=10, k=k)$evppi, exact, tol=1e-01)
+  ## rows identified by name, in any order
+  set.seed(1)
+  expect_equal(evppi_mc(model_ce, par_fn, pars="p1", nouter=1000, ninner=10, k=k)$evppi, exact, tol=1e-01)
 })
 
 test_that("Errors in Monte Carlo EVPPI for CEA format",{

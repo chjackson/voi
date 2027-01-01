@@ -143,9 +143,9 @@ evppimc.cea <- function(model_fn, par_fn, pars, pars_rep, nouter, ninner, nopt, 
             resj <- do.call(model_fn, args)
             cei[j,,] <- resj
         }
-        inds <- mfi(res)
-        eff_ppi[i,] <- colMeans(cei[,inds$c,])
-        cost_ppi[i,] <- colMeans(cei[,inds$e,])
+        inds <- mfi(resj)
+        eff_ppi[i,] <- colMeans(cei[,inds$e,])
+        cost_ppi[i,] <- colMeans(cei[,inds$c,])
         args <- c(par_fn(1), mfargs, defaults)[nf]
         ce_current[i,,] <- do.call(model_fn, args)
     }
